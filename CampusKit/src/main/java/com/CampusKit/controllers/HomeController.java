@@ -69,7 +69,6 @@ public class HomeController {
 
             if (qty <= 0) continue;
 
-            // ✅ 1. Save to BorrowedAssets
             BorrowAssets newAsset = new BorrowAssets();
             newAsset.setAsset_name(assetName);
             newAsset.setAsset_quantity(qty);
@@ -79,14 +78,13 @@ public class HomeController {
             newAsset.setReturn_date(returnDate);
             bRepo.save(newAsset);
 
-            // ✅ 2. Subtract from Assets (no repo method, just manual loop)
             for (Assets asset : aRepo.findAll()) {
                 if (asset.getAsset_name().equalsIgnoreCase(assetName)) {
                     int newQty = asset.getAsset_quantity() - qty;
                     if (newQty < 0) newQty = 0;
                     asset.setAsset_quantity(newQty);
                     aRepo.save(asset);
-                    break; // found the asset, stop looping
+                    break; 
                 }
             }
         }
@@ -103,7 +101,7 @@ public class HomeController {
         List<BorrowAssets> borrowed = bRepo.findAll();
 
         for (BorrowAssets b : borrowed) {
-        	LocalDate returnDate = LocalDate.parse(b.getReturn_date()); // if String
+        	LocalDate returnDate = LocalDate.parse(b.getReturn_date()); 
 
             if (returnDate.isBefore(LocalDate.now())) {
                 b.setStatus("Overdue");
@@ -115,6 +113,60 @@ public class HomeController {
         mv.addAttribute("borrowedList", borrowed);
         return "BorrowedItems.jsp";
     }
+    
+    
+    @PostMapping("/return-item")
+    public String returnItem(@RequestParam("fullName") String fullName,
+                             @RequestParam("assetName") String assetName,
+                             @RequestParam("returnQuantity") int returnQuantity,
+                             Model mv) {
+
+        // 1️⃣ Find the borrow record for that user + asset
+        List<BorrowAssets> borrowedList = bRepo.findAll();
+        BorrowAssets targetBorrow = null;
+        for (BorrowAssets b : borrowedList) {
+            if (b.getUser_name().equalsIgnoreCase(fullName)
+                    && b.getAsset_name().equalsIgnoreCase(assetName)) {
+                targetBorrow = b;
+                break;
+            }
+        }
+
+        if (targetBorrow == null) {
+            mv.addAttribute("error", "Borrow record not found!");
+            return "redirect:/BorrowedItems";
+        }
+
+        // 2️⃣ Compute new borrowed quantity
+        int newBorrowQty = targetBorrow.getAsset_quantity() - returnQuantity;
+        if (newBorrowQty < 0) newBorrowQty = 0;
+
+        // 3️⃣ Add returned quantity back to the Assets table
+        for (Assets asset : aRepo.findAll()) {
+            if (asset.getAsset_name().equalsIgnoreCase(assetName)) {
+                int updatedQty = asset.getAsset_quantity() + returnQuantity;
+                asset.setAsset_quantity(updatedQty);
+                aRepo.save(asset);
+                break;
+            }
+        }
+
+        // 4️⃣ If fully returned → delete the record
+        if (newBorrowQty == 0) {
+            bRepo.delete(targetBorrow);
+            mv.addAttribute("message", "Item fully returned and removed from records!");
+        } else {
+            // Otherwise → just update the borrow record
+            targetBorrow.setAsset_quantity(newBorrowQty);
+            targetBorrow.setStatus("Partially Returned");
+            bRepo.save(targetBorrow);
+            mv.addAttribute("message", "Partial return recorded successfully!");
+        }
+
+        return "redirect:/BorrowedItems";
+    }
+
+
 
 
 

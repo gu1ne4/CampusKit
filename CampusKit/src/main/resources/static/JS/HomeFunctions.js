@@ -23,22 +23,21 @@ function addToTable(assetName, availableQuantity, button) {
     let availText = String(availableQuantity || 0);
     let assetText = String(assetName || "this item");
 
-
     if (existingAsset) {
         const newTotal = existingAsset.quantity + quantity;
 
         if (newTotal > availableQuantity) {
-        	quantityInput.value = "0";
-        	alert("You can only borrow " + availText + " for " + assetText + ".");
-        	return;
+            quantityInput.value = "0";
+            alert("You can only borrow " + availText + " for " + assetText + ".");
+            return;
         }
 
         existingAsset.quantity = newTotal;
     } else {
         if (quantity > availableQuantity) {
-        	quantityInput.value = "0";
-        	alert("Only " + availText + " available for " + assetText + ".");
-        	return;
+            quantityInput.value = "0";
+            alert("Only " + availText + " available for " + assetText + ".");
+            return;
         }
 		
         selectedAssets.push({ assetName, quantity, availableQuantity });
@@ -46,56 +45,51 @@ function addToTable(assetName, availableQuantity, button) {
     
     quantityInput.value = "0";
     updateTable();
-
 }
-
 
 function updateTable() {
-	    const tableBody = document.querySelector("#selectedTable tbody");
-	    console.log("Found table body:", tableBody);
+    const tableBody = document.querySelector("#selectedTable tbody");
+    console.log("Found table body:", tableBody);
 
-	    tableBody.innerHTML = ""; 
+    tableBody.innerHTML = ""; 
 
-	    if (selectedAssets.length === 0) {
-	        const emptyRow = document.createElement("tr");
-	        emptyRow.id = "emptyRow";
-	        emptyRow.innerHTML = `<td colspan="3" class="text-muted">No assets added yet</td>`;
-	        tableBody.appendChild(emptyRow);
-	        console.log("Table cleared - no assets.");
-	    } else {
-	        selectedAssets.forEach((asset, index) => {
-	            console.log("Adding row:", asset);
+    if (selectedAssets.length === 0) {
+        const emptyRow = document.createElement("tr");
+        emptyRow.id = "emptyRow";
+        emptyRow.innerHTML = `<td colspan="3" class="text-muted">No assets added yet</td>`;
+        tableBody.appendChild(emptyRow);
+        console.log("Table cleared - no assets.");
+    } else {
+        selectedAssets.forEach((asset, index) => {
+            console.log("Adding row:", asset);
 
-	            const row = document.createElement("tr");
+            const row = document.createElement("tr");
 
-	            // Use textContent instead of innerHTML to ensure the values show up safely
-	            const nameCell = document.createElement("td");
-	            nameCell.textContent = asset.assetName;
+            const nameCell = document.createElement("td");
+            nameCell.textContent = asset.assetName;
 
-	            const qtyCell = document.createElement("td");
-	            qtyCell.textContent = asset.quantity;
+            const qtyCell = document.createElement("td");
+            qtyCell.textContent = asset.quantity;
 
-	            const btnCell = document.createElement("td");
-	            const removeBtn = document.createElement("button");
-	            removeBtn.type = "button";
-	            removeBtn.className = "btn btn-sm btn-outline-danger py-0 px-2";
-	            removeBtn.textContent = "×";
-	            removeBtn.onclick = () => removeAsset(index);
+            const btnCell = document.createElement("td");
+            const removeBtn = document.createElement("button");
+            removeBtn.type = "button";
+            removeBtn.className = "btn btn-sm btn-outline-danger py-0 px-2";
+            removeBtn.textContent = "×";
+            removeBtn.onclick = () => removeAsset(index);
 
-	            btnCell.appendChild(removeBtn);
+            btnCell.appendChild(removeBtn);
 
-	            row.appendChild(nameCell);
-	            row.appendChild(qtyCell);
-	            row.appendChild(btnCell);
+            row.appendChild(nameCell);
+            row.appendChild(qtyCell);
+            row.appendChild(btnCell);
 
-	            tableBody.appendChild(row);
-	        });
-	    }
+            tableBody.appendChild(row);
+        });
+    }
 
-	    updateTotalQuantity();
-
+    updateTotalQuantity();
 }
-
 
 function removeAsset(index) {
     selectedAssets.splice(index, 1);
@@ -108,6 +102,8 @@ function updateTotalQuantity() {
 }
 
 document.addEventListener("DOMContentLoaded", function() {
+    const filter = document.getElementById("categoryFilter");
+    const cards = document.querySelectorAll(".asset-card");
     const assetForm = document.querySelector("#assetForm");
     if (!assetForm) {
         console.error("Form not found!");
@@ -134,7 +130,23 @@ document.addEventListener("DOMContentLoaded", function() {
 
         console.log("Hidden assetNames:", hiddenAssetNames.value);
         console.log("Hidden quantities:", hiddenQuantities.value);
-
     });
-});
 
+    // Guard: only attach filter listener if the dropdown exists
+    if (filter) {
+        filter.addEventListener("change", () => {
+            const selected = filter.value.toLowerCase();
+
+            cards.forEach(card => {
+                const category = (card.getAttribute("data-category") || "").toLowerCase();
+
+                if (selected === "all" || category === selected) {
+                    // reset to default (let bootstrap/grid display take over)
+                    card.style.display = "";
+                } else {
+                    card.style.display = "none";
+                }
+            });
+        });
+    }
+});

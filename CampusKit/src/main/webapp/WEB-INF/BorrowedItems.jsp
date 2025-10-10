@@ -65,7 +65,7 @@
         <!-- RIGHT SIDE CARDS -->
         <div class="col-md-4">
             <!-- BORROW DETAILS CARD -->
-            <div id="infoCard" class="card shadow info-card hidden">
+            <div id="infoCard" class="card shadow info-card" >
                 <div class="card-header bg-primary text-white">
                     Borrow Details
                 </div>
@@ -81,12 +81,12 @@
             </div>
 
             <!-- RETURN FORM CARD -->
-            <div id="returnCard" class="card shadow mt-4 hidden">
+            <div id="returnCard" class="card shadow mt-4" >
                 <div class="card-header bg-success text-white">
                     Return Form
                 </div>
                 <div class="card-body">
-                    <form id="returnForm">
+                    <form id="returnForm" method="post" action="/return-item">
                         <div class="mb-3">
                             <label class="form-label fw-bold">Penalties</label><br>
                             <div class="form-check">
@@ -107,6 +107,9 @@
                             <label for="returnQuantity" class="form-label fw-bold">Quantity Returned</label>
                             <input type="number" min="1" class="form-control" id="returnQuantity" name="returnQuantity" required>
                         </div>
+                        
+                        <input type="hidden" id="formFullName" name="fullName">
+    					<input type="hidden" id="formAssetName" name="assetName">
 
                         <div class="d-grid">
                             <button type="submit" class="btn btn-success">Submit Return</button>

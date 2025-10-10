@@ -17,35 +17,47 @@
 <div class="container py-5">
 <h2 class="text-center mb-4">CampusKit Assets</h2>
 
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h5 class="text-primary mb-0">Filter by Category:</h5>
+  <select id="categoryFilter" class="form-select form-select-sm w-auto">
+    <option value="All">All Items</option>
+    <option value="Electronics">Electronics</option>
+    <option value="Furniture">Furniture</option>
+    <option value="Miscellaneous">Miscellaneous</option>
+  </select>
+</div>
+
+
 <div class="row">
     
 <div class="col-md-8">
 <div class="row g-4">
-				<c:forEach var="asset" items="${assets}">
-				  <div class="col-md-4 mb-3">
-				    <div class="card shadow-sm border-0 h-100 
-				         ${asset.asset_quantity == 0 ? 'unavailable' : ''}">
-				      
-				      <img src="${asset.asset_imglink}" class="card-img-top" alt="${asset.asset_name}" style="height: 160px; object-fit: cover;"/>
-				
-				      <div class="card-body text-center">
-				        <h5 class="card-title text-primary">${asset.asset_name}</h5>
-				
-				        <div class="d-flex justify-content-center align-items-center my-2">
-				          <button class="btn btn-outline-secondary btn-sm" onclick="changeQuantity(this, -1)">−</button>
-				          <input type="text" class="form-control text-center mx-2 quantity-input" value="0" style="width: 60px;" readonly>
-				          <button class="btn btn-outline-secondary btn-sm" onclick="changeQuantity(this, 1)">+</button>
-				        </div>
-				
-				        <button type="button" class="btn btn-outline-success btn-sm w-100"
-				          onclick="addToTable('<c:out value="${asset.asset_name}" />', ${asset.asset_quantity}, this)"
-				          ${asset.asset_quantity == 0 ? 'disabled' : ''}>
-				          Add
-				        </button>
-				      </div>
-				    </div>
-				  </div>
-				</c:forEach>
+<c:forEach var="asset" items="${assets}">
+  <div class="col-md-4 mb-3 asset-card" data-category="${asset.asset_category}">
+    <div class="card shadow-sm border-0 h-100 
+         ${asset.asset_quantity == 0 ? 'unavailable' : ''}">
+      
+      <img src="${asset.asset_imglink}" class="card-img-top" alt="${asset.asset_name}" style="height: 160px; object-fit: cover;"/>
+
+      <div class="card-body text-center">
+        <h5 class="card-title text-primary">${asset.asset_name}</h5>
+
+        <div class="d-flex justify-content-center align-items-center my-2">
+          <button class="btn btn-outline-secondary btn-sm" onclick="changeQuantity(this, -1)">−</button>
+          <input type="text" class="form-control text-center mx-2 quantity-input" value="0" style="width: 60px;" readonly>
+          <button class="btn btn-outline-secondary btn-sm" onclick="changeQuantity(this, 1)">+</button>
+        </div>
+
+        <button type="button" class="btn btn-outline-success btn-sm w-100"
+          onclick="addToTable('<c:out value="${asset.asset_name}" />', ${asset.asset_quantity}, this)"
+          ${asset.asset_quantity == 0 ? 'disabled' : ''}>
+          Add
+        </button>
+      </div>
+    </div>
+  </div>
+</c:forEach>
+
             </div>
         </div>
 
