@@ -121,7 +121,7 @@ public class HomeController {
                              @RequestParam("returnQuantity") int returnQuantity,
                              Model mv) {
 
-        // 1️⃣ Find the borrow record for that user + asset
+
         List<BorrowAssets> borrowedList = bRepo.findAll();
         BorrowAssets targetBorrow = null;
         for (BorrowAssets b : borrowedList) {
@@ -132,16 +132,9 @@ public class HomeController {
             }
         }
 
-        if (targetBorrow == null) {
-            mv.addAttribute("error", "Borrow record not found!");
-            return "redirect:/BorrowedItems";
-        }
-
-        // 2️⃣ Compute new borrowed quantity
         int newBorrowQty = targetBorrow.getAsset_quantity() - returnQuantity;
         if (newBorrowQty < 0) newBorrowQty = 0;
 
-        // 3️⃣ Add returned quantity back to the Assets table
         for (Assets asset : aRepo.findAll()) {
             if (asset.getAsset_name().equalsIgnoreCase(assetName)) {
                 int updatedQty = asset.getAsset_quantity() + returnQuantity;
@@ -151,12 +144,11 @@ public class HomeController {
             }
         }
 
-        // 4️⃣ If fully returned → delete the record
+
         if (newBorrowQty == 0) {
             bRepo.delete(targetBorrow);
             mv.addAttribute("message", "Item fully returned and removed from records!");
         } else {
-            // Otherwise → just update the borrow record
             targetBorrow.setAsset_quantity(newBorrowQty);
             targetBorrow.setStatus("Partially Returned");
             bRepo.save(targetBorrow);
