@@ -18,7 +18,6 @@ function addToTable(assetName, availableQuantity, button) {
         return;
     }
 
-    // Check if already exists in the selectedAssets array
     const existingAsset = selectedAssets.find(a => a.assetName === assetName);
     
     let availText = String(availableQuantity || 0);
@@ -55,7 +54,7 @@ function updateTable() {
 	    const tableBody = document.querySelector("#selectedTable tbody");
 	    console.log("Found table body:", tableBody);
 
-	    tableBody.innerHTML = ""; // clear old rows
+	    tableBody.innerHTML = ""; 
 
 	    if (selectedAssets.length === 0) {
 	        const emptyRow = document.createElement("tr");
@@ -108,16 +107,34 @@ function updateTotalQuantity() {
     document.getElementById("totalQty").textContent = total;
 }
 
-document.querySelector("#assetForm").addEventListener("submit", function(e) {
-    if (selectedAssets.length === 0) {
-        e.preventDefault();
-        alert("No assets selected!");
+document.addEventListener("DOMContentLoaded", function() {
+    const assetForm = document.querySelector("#assetForm");
+    if (!assetForm) {
+        console.error("Form not found!");
         return;
     }
 
-    const assetNames = selectedAssets.map(a => a.assetName);
-    const quantities = selectedAssets.map(a => a.quantity);
+    const hiddenAssetNames = assetForm.querySelector("input[name='assetNames']");
+    const hiddenQuantities = assetForm.querySelector("input[name='quantities']");
 
-    this.assetNames.value = assetNames.join(",");
-    this.quantities.value = quantities.join(",");
+    if (!hiddenAssetNames || !hiddenQuantities) {
+        console.error("Hidden inputs not found!");
+        return;
+    }
+
+    assetForm.addEventListener("submit", function(e) {
+        if (selectedAssets.length === 0) {
+            e.preventDefault();
+            alert("No assets selected!");
+            return;
+        }
+
+        hiddenAssetNames.value = selectedAssets.map(a => a.assetName).join(",");
+        hiddenQuantities.value = selectedAssets.map(a => a.quantity).join(",");
+
+        console.log("Hidden assetNames:", hiddenAssetNames.value);
+        console.log("Hidden quantities:", hiddenQuantities.value);
+
+    });
 });
+

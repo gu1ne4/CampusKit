@@ -6,53 +6,50 @@
 <head>
 <meta charset="UTF-8">
 <title>CampusKit Assets</title>
-<script type="text/javascript" src="/JS/HomeFUnctions.js"></script>
+
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="/CSS/BorrowStyle.css" rel="stylesheet">
+
 </head>
+
 <body class="bg-light">
 <div class="container py-5">
-    <h2 class="text-center mb-4">CampusKit Assets</h2>
+<h2 class="text-center mb-4">CampusKit Assets</h2>
 
-    <div class="row">
-        <!-- LEFT SIDE: Cards -->
-        <div class="col-md-8">
-            <div class="row g-4">
-                <c:forEach var="asset" items="${assets}">
-                    <div class="col-md-4">
-                        <div class="card shadow-sm border-0 h-100">
-                            <img 
-                                src=${asset.asset_imglink}
-                                class="card-img-top"
-                                alt="Asset Image"
-                                style="height: 160px; object-fit: cover;"
-                            />
-
-                            <div class="card-body text-center">
-                                <h5 class="card-title text-primary">${asset.asset_name}</h5>
-
-                                <!-- 🔢 Quantity Controls -->
-                                <div class="d-flex justify-content-center align-items-center my-2">
-                                    <button class="btn btn-outline-secondary btn-sm" onclick="changeQuantity(this, -1)">−</button>
-                                    <input type="text" class="form-control text-center mx-2 quantity-input" value="0" style="width: 60px;" readonly>
-                                    <button class="btn btn-outline-secondary btn-sm" onclick="changeQuantity(this, 1)">+</button>
-                                </div>
-
-                                <button type="button" class="btn btn-outline-success btn-sm w-100"
-								    onclick="addToTable('<c:out value="${asset.asset_name}" />', ${asset.asset_quantity}, this)">
-								    Add
-								</button>
-
-
-                            </div>
-                        </div>
-                    </div>
-                </c:forEach>
+<div class="row">
+    
+<div class="col-md-8">
+<div class="row g-4">
+				<c:forEach var="asset" items="${assets}">
+				  <div class="col-md-4 mb-3">
+				    <div class="card shadow-sm border-0 h-100 
+				         ${asset.asset_quantity == 0 ? 'unavailable' : ''}">
+				      
+				      <img src="${asset.asset_imglink}" class="card-img-top" alt="${asset.asset_name}" style="height: 160px; object-fit: cover;"/>
+				
+				      <div class="card-body text-center">
+				        <h5 class="card-title text-primary">${asset.asset_name}</h5>
+				
+				        <div class="d-flex justify-content-center align-items-center my-2">
+				          <button class="btn btn-outline-secondary btn-sm" onclick="changeQuantity(this, -1)">−</button>
+				          <input type="text" class="form-control text-center mx-2 quantity-input" value="0" style="width: 60px;" readonly>
+				          <button class="btn btn-outline-secondary btn-sm" onclick="changeQuantity(this, 1)">+</button>
+				        </div>
+				
+				        <button type="button" class="btn btn-outline-success btn-sm w-100"
+				          onclick="addToTable('<c:out value="${asset.asset_name}" />', ${asset.asset_quantity}, this)"
+				          ${asset.asset_quantity == 0 ? 'disabled' : ''}>
+				          Add
+				        </button>
+				      </div>
+				    </div>
+				  </div>
+				</c:forEach>
             </div>
         </div>
 
-        <!-- RIGHT SIDE: Selected Assets -->
-<!-- RIGHT SIDE: Selected Assets -->
+
 <div class="col-md-4">
   <div class="card shadow-sm border-0">
     <div class="card-body">
@@ -78,19 +75,19 @@
         <span id="totalQty" class="fw-bold text-primary">0</span>
       </div>
 
-      <!-- 🧍 Student Info Form -->
+
       <hr>
       <form id="assetForm" action="/submit-assets" method="post">
         <h6 class="text-primary mb-2 text-center">Borrower Information</h6>
 
         <div class="mb-2">
-          <label class="form-label small">Student Name</label>
-          <input type="text" class="form-control form-control-sm" name="studentName" required>
+          <label class="form-label small">Full Name</label>
+          <input type="text" class="form-control form-control-sm" name="fullName" required>
         </div>
 
         <div class="mb-2">
-          <label class="form-label small">Student ID</label>
-          <input type="text" class="form-control form-control-sm" name="studentID" required>
+          <label class="form-label small">Student ID / Employee ID</label>
+          <input type="text" class="form-control form-control-sm" name="seID" required>
         </div>
 
         <div class="mb-2">
@@ -103,7 +100,6 @@
           <input type="date" class="form-control form-control-sm" name="returnDate" required>
         </div>
 
-        <!-- Hidden fields for assets -->
         <input type="hidden" name="assetNames">
         <input type="hidden" name="quantities">
 
@@ -117,6 +113,8 @@
 
     </div>
 </div>
+
+<script type="text/javascript" src="/JS/HomeFunctions.js"></script>
 
 </body>
 </html>

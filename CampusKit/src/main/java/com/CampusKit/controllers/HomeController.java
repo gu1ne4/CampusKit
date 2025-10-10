@@ -1,5 +1,6 @@
 package com.CampusKit.controllers;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,6 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import com.CampusKit.models.Assets;
 import com.CampusKit.models.BorrowAssets;
 import com.CampusKit.repositories.AssetRepository;
 import com.CampusKit.repositories.BorrowAssetRepository;
@@ -36,24 +38,87 @@ public class HomeController {
         return "BorrowForm.jsp";
     }
     
+
     @PostMapping("/submit-assets")
-    
     public String submitAssets(@RequestParam("assetNames") String assetNames,
                                @RequestParam("quantities") String quantities,
-                               Model model) {
+                               @RequestParam("fullName") String fullName,
+                               @RequestParam("seID") String seID,
+                               @RequestParam("reason") String reason,
+                               @RequestParam("returnDate") String returnDate,
+                               Model mv) {
+
+        if (assetNames == null || assetNames.isEmpty() || quantities == null || quantities.isEmpty()) {
+            return "redirect:/HomePage";
+        }
+
         String[] namesArray = assetNames.split(",");
         String[] quantitiesArray = quantities.split(",");
 
         for (int i = 0; i < namesArray.length; i++) {
+            String assetName = namesArray[i].trim();
+            String qtyStr = quantitiesArray[i].trim();
+            if (assetName.isEmpty() || qtyStr.isEmpty()) continue;
+
+            int qty;
+            try {
+                qty = Integer.parseInt(qtyStr);
+            } catch (NumberFormatException e) {
+                continue;
+            }
+
+            if (qty <= 0) continue;
+
+            // ✅ 1. Save to BorrowedAssets
             BorrowAssets newAsset = new BorrowAssets();
-            newAsset.setAsset_name(namesArray[i]);
-            newAsset.setAsset_quantity(Integer.parseInt(quantitiesArray[i]));
+            newAsset.setAsset_name(assetName);
+            newAsset.setAsset_quantity(qty);
+            newAsset.setUser_name(fullName);
+            newAsset.setUser_ID(seID);
+            newAsset.setReason(reason);
+            newAsset.setReturn_date(returnDate);
             bRepo.save(newAsset);
+
+            // ✅ 2. Subtract from Assets (no repo method, just manual loop)
+            for (Assets asset : aRepo.findAll()) {
+                if (asset.getAsset_name().equalsIgnoreCase(assetName)) {
+                    int newQty = asset.getAsset_quantity() - qty;
+                    if (newQty < 0) newQty = 0;
+                    asset.setAsset_quantity(newQty);
+                    aRepo.save(asset);
+                    break; // found the asset, stop looping
+                }
+            }
         }
 
-        model.addAttribute("message", "Assets submitted successfully!");
-        return "success";
+        mv.addAttribute("message", "Assets submitted successfully!");
+        return "redirect:/HomePage";
     }
+
+
+
+    
+    @GetMapping("/BorrowedItems")
+    public String borrowedItems(Model mv) {
+        List<BorrowAssets> borrowed = bRepo.findAll();
+
+        for (BorrowAssets b : borrowed) {
+        	LocalDate returnDate = LocalDate.parse(b.getReturn_date()); // if String
+
+            if (returnDate.isBefore(LocalDate.now())) {
+                b.setStatus("Overdue");
+            } else {
+                b.setStatus("Pending");
+            }
+        }
+
+        mv.addAttribute("borrowedList", borrowed);
+        return "BorrowedItems.jsp";
+    }
+
+
+
+
 
 	
 }
