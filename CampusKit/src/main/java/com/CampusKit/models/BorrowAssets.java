@@ -18,10 +18,12 @@ public class BorrowAssets {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private long id;
 	
+	
 	private String user_name;
 	private String user_ID;
 	private String reason;
 	private String return_date;
+	private String date_borrowed;
 	private String asset_name;
 	private int asset_quantity;
 	
@@ -120,6 +122,14 @@ public class BorrowAssets {
 		this.return_date = return_date;
 	}
 
+
+	public String getDate_borrowed() {
+	    return date_borrowed;
+	}
+
+	public void setDate_borrowed(String date_borrowed) {
+	    this.date_borrowed = date_borrowed;
+	}
 
 
 	public String getAsset_name() {
