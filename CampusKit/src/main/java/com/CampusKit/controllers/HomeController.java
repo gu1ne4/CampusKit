@@ -139,15 +139,24 @@ public class HomeController {
                 .findFirst()
                 .orElse(null);
 
-        if (targetBorrow == null) {
+        List<BorrowAssets> borrowedList = bRepo.findAll();
+        BorrowAssets targetBorrow1 = null;
+        for (BorrowAssets b : borrowedList) {
+            if (b.getUser_name().equalsIgnoreCase(fullName)
+                    && b.getAsset_name().equalsIgnoreCase(assetName)) {
+                targetBorrow1 = b;
+                break;
+            }
+        }
+        
+        if (targetBorrow1 == null) {
             mv.addAttribute("error", "Borrow record not found!");
             return "redirect:/BorrowedItems";
         }
 
-        int newBorrowQty = targetBorrow.getAsset_quantity() - returnQuantity;
+        int newBorrowQty = targetBorrow1.getAsset_quantity() - returnQuantity;
         if (newBorrowQty < 0) newBorrowQty = 0;
 
-        // ✅ Restore stock quantity to Assets
         for (Assets asset : aRepo.findAll()) {
             if (asset.getAsset_name().equalsIgnoreCase(assetName)) {
                 asset.setAsset_quantity(asset.getAsset_quantity() + returnQuantity);
@@ -162,7 +171,7 @@ public class HomeController {
         }
 
         // ✅ Compute overdue days
-        LocalDate plannedReturnDate = LocalDate.parse(targetBorrow.getReturn_date());
+        LocalDate plannedReturnDate = LocalDate.parse(targetBorrow1.getReturn_date());
         LocalDate actualReturnDate = LocalDate.now();
 
         if (actualReturnDate.isAfter(plannedReturnDate)) {
@@ -172,7 +181,7 @@ public class HomeController {
 
         // ✅ Save record to History
         History history = new History();
-        history.setReason(targetBorrow.getReason());
+        history.setReason(targetBorrow1.getReason());
         history.setName(fullName);
         history.setAssets(assetName);
         history.setQuantity(returnQuantity);
@@ -185,19 +194,19 @@ public class HomeController {
         // ✅ Save record to HistoryDetail
         HistoryDetail detail = new HistoryDetail();
         detail.setHistoryId(historyId);
-        detail.setDate_borrowed(targetBorrow.getDate_borrowed());
+        detail.setDate_borrowed(targetBorrow1.getDate_borrowed());
         detail.setReturn_date(actualReturnDate.toString());
         detail.setPenalties(!penalties.isEmpty() ? String.join(", ", penalties) : "None");
-        detail.setReason(targetBorrow.getReason());
+        detail.setReason(targetBorrow1.getReason());
         hdService.addHistoryDetail(detail);
 
         // ✅ Update or delete Borrow record
         if (newBorrowQty == 0) {
-            bRepo.delete(targetBorrow);
+            bRepo.delete(targetBorrow1);
         } else {
-            targetBorrow.setAsset_quantity(newBorrowQty);
-            targetBorrow.setStatus("Partially Returned");
-            bRepo.save(targetBorrow);
+            targetBorrow1.setAsset_quantity(newBorrowQty);
+            targetBorrow1.setStatus("Partially Returned");
+            bRepo.save(targetBorrow1);
         }
 
         mv.addAttribute("message", "Return processed successfully!");

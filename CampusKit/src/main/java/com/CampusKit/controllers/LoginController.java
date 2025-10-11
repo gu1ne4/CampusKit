@@ -120,7 +120,7 @@ public class LoginController {
             
             session.setMaxInactiveInterval(3);
             
-            return "redirect:/Dashboard";
+            return "redirect:/HomePage";
             
         } else {
             // Increase failed attempts
