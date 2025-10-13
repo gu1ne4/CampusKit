@@ -37,6 +37,13 @@ public class HomeController {
 
     @Autowired
     private BorrowAssetRepository bRepo;
+    
+    
+    @GetMapping("/Add")
+    public String add(Model mv) {
+        mv.addAttribute("assets", aRepo.findAll());
+        return "AddAsset.jsp";
+    }
 
     // 🏠 HOME PAGE
     @GetMapping("/HomePage")

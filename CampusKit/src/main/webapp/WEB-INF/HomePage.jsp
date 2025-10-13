@@ -109,7 +109,8 @@
 
         <div class="mb-3">
           <label class="form-label small">Return Date</label>
-          <input type="date" class="form-control form-control-sm" name="returnDate" required>
+          <input type="date" id="returnDate" name="returnDate" class="form-control" required min="">
+
         </div>
 
         <input type="hidden" name="assetNames">
@@ -125,6 +126,13 @@
 
     </div>
 </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const today = new Date().toISOString().split("T")[0]; // Format: YYYY-MM-DD
+    document.getElementById("returnDate").setAttribute("min", today);
+});
+</script>
 
 <script type="text/javascript" src="/JS/HomeFunctions.js"></script>
 
