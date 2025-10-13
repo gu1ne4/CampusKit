@@ -129,10 +129,15 @@
 
 <script>
 document.addEventListener("DOMContentLoaded", function() {
-    const today = new Date().toISOString().split("T")[0]; // Format: YYYY-MM-DD
-    document.getElementById("returnDate").setAttribute("min", today);
+    const today = new Date();
+    // Adjust to local timezone by removing the timezone offset
+    const localDate = new Date(today.getTime() - today.getTimezoneOffset() * 60000)
+        .toISOString()
+        .split("T")[0];
+    document.getElementById("returnDate").setAttribute("min", localDate);
 });
 </script>
+
 
 <script type="text/javascript" src="/JS/HomeFunctions.js"></script>
 
